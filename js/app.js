@@ -336,7 +336,7 @@
     }
     return api("/api/muse-chat/replies?limit=30")
       .then(function (data) {
-        mergeOfficeReplies(data.items || []);
+        mergeOfficeReplies(onlyOfficeReplies(data.items));
       })
       .catch(handleError);
   }
@@ -345,12 +345,19 @@
     if (state.preview) return;
     return api("/api/muse-chat/replies?unacked=true&limit=20")
       .then(function (data) {
-        var items = data.items || [];
+        var items = onlyOfficeReplies(data.items);
         if (!items.length) return null;
         mergeOfficeReplies(items);
         return api("/api/muse-chat/ack", { method: "POST", body: { ids: idsOf(items) } });
       })
       .catch(handleError);
+  }
+
+  // 자동 회의 답변은 채팅방에서 이어 보므로 '받은 답변' 목록에는 담지 않는다.
+  function onlyOfficeReplies(items) {
+    return (items || []).filter(function (item) {
+      return !item.meeting_id;
+    });
   }
 
   function idsOf(items) {
