@@ -36,6 +36,8 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
+  /* 문서 전체 스크롤을 막고, 각 탭 안에서만 스크롤되게 한다 */
+  overflow: hidden;
 }
 
 body {
@@ -69,6 +71,9 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 32px 20px calc(32px + var(--safe-bottom));
   background: linear-gradient(180deg, #fffbe0 0%, var(--bg) 55%);
 }
@@ -123,7 +128,10 @@ select {
 .app-view {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  /* 뷰포트 높이에 고정해야 안쪽 flex 체인이 실제 스크롤 영역을 만든다 */
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   max-width: 720px;
   margin: 0 auto;
   background: var(--white);
@@ -220,6 +228,14 @@ select {
   flex-direction: column;
   min-height: 0;
   padding: 16px 16px calc(16px + var(--safe-bottom));
+}
+
+/* 비서실 지시 탭: 내용이 길면 이 패널 안에서 스크롤 */
+.tab-panel#tab-office {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .panel-intro {
@@ -377,17 +393,22 @@ select {
 .tab-panel#tab-room {
   padding: 0;
   position: relative;
+  overflow: hidden;
+  min-height: 0;
 }
 
 .chat-feed {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
   padding: 16px 14px 12px;
   display: flex;
   flex-direction: column;
   gap: 10px;
   background: var(--bg);
-  overscroll-behavior: contain;
 }
 
 .room-empty {
@@ -716,9 +737,9 @@ select {
   }
 }
 
-/* 키보드가 올라오는 모바일에서 입력창이 가려지지 않도록 */
+/* 키보드가 올라오는 모바일: 높이가 줄어도 대화 영역이 스크롤되도록 min-height를 풀어 둔다 */
 @media (max-height: 520px) {
   .chat-feed {
-    min-height: 120px;
+    min-height: 0;
   }
 }
