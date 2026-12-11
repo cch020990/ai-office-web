@@ -170,12 +170,16 @@
   }
 
   var googleTries = 0;
+  function loginError(message) {
+    var node = $("login-error");
+    node.textContent = message;
+    node.hidden = false;
+  }
+
   function initGoogleButton() {
     var slot = $("gsi-button");
     if (!configReady()) {
-      showLogin(
-        "설정이 필요해요. js/config.js에 GOOGLE_CLIENT_ID와 RELAY_URL을 넣어 주세요."
-      );
+      loginError("설정이 필요해요. js/config.js에 GOOGLE_CLIENT_ID와 RELAY_URL을 넣어 주세요.");
       return;
     }
     if (!window.google || !window.google.accounts || !window.google.accounts.id) {
@@ -183,7 +187,7 @@
         googleTries += 1;
         window.setTimeout(initGoogleButton, 250);
       } else {
-        showLogin("구글 로그인 스크립트를 불러오지 못했어요. 새로고침해 주세요.");
+        loginError("구글 로그인 스크립트를 불러오지 못했어요. 새로고침해 주세요.");
       }
       return;
     }
