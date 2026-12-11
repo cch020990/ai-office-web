@@ -51,6 +51,15 @@ window.AI_OFFICE_CONFIG = {
 `index.html?preview=1` 로 열면 로그인 없이 샘플 대화로 레이아웃을 확인할 수 있습니다
 (전송은 되지 않습니다). 실제 연결 전에 화면을 점검할 때 쓰세요.
 
+## 레이아웃·캐시 규칙
+
+- 스크롤은 **문서 전체 스크롤**입니다. `html`/`body`에 `overflow: hidden`을 걸거나
+  `.chat-feed`를 내부 스크롤 박스로 되돌리면 모바일에서 터치 스크롤이 막힙니다.
+  헤더·탭·입력창은 `position: sticky`로 붙어 있고, 탭의 `top`은 JS가 측정한
+  `--header-h` 값을 씁니다.
+- `css/style.css`·`js/app.js`·`js/config.js`를 고치면 `index.html`의 `?v=` 값을
+  올리세요(예: `?v=20261211-4`). 모바일 브라우저가 예전 파일을 캐시합니다.
+
 ## 로컬에서 열기
 
 ```bash
