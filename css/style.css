@@ -31,16 +31,28 @@
   box-sizing: border-box;
 }
 
+html {
+  /* 문서 전체 스크롤 구조다. html/body에 overflow:hidden을 걸면
+     모바일 브라우저·웹뷰에서 터치 스크롤이 씹히므로 두지 않는다.
+     body에 overflow:auto를 걸면 body가 스크롤 상자가 되어 sticky가 깨지므로 html에만 준다. */
+  min-height: 100%;
+  overflow-y: auto;
+  /* 당겨서 새로고침이 스크롤을 가로채지 않게 한다 */
+  overscroll-behavior-y: contain;
+  /* sticky 헤더/탭에 가리지 않도록 스크롤 여백을 둔다 */
+  scroll-padding-top: calc(var(--header-h, 48px) + 52px);
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
-  height: 100%;
-  /* 문서 전체 스크롤을 막고, 각 탭 안에서만 스크롤되게 한다 */
-  overflow: hidden;
+  min-height: 100%;
 }
 
 body {
+  /* 가로 넘침은 clip으로만 막는다(overflow-x:hidden은 sticky를 깨뜨린다) */
+  overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
   font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, -apple-system,
@@ -63,7 +75,8 @@ select {
 }
 
 .view {
-  min-height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ---------------------------------------------------------------- 로그인 */
@@ -71,9 +84,8 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  min-height: 100vh;
+  min-height: 100dvh;
   padding: 32px 20px calc(32px + var(--safe-bottom));
   background: linear-gradient(180deg, #fffbe0 0%, var(--bg) 55%);
 }
@@ -128,10 +140,10 @@ select {
 .app-view {
   display: flex;
   flex-direction: column;
-  /* 뷰포트 높이에 고정해야 안쪽 flex 체인이 실제 스크롤 영역을 만든다 */
-  height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
+  /* 뷰포트 높이만큼은 채우되, 내용이 길면 문서가 그대로 길어진다(내부 스크롤 박스 없음) */
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
   max-width: 720px;
   margin: 0 auto;
   background: var(--white);
@@ -189,7 +201,8 @@ select {
 
 .tabs {
   position: sticky;
-  top: 48px;
+  /* 헤더 실제 높이(--header-h, JS가 측정해 넣는다)에 붙인다 */
+  top: var(--header-h, 48px);
   z-index: 15;
   display: flex;
   gap: 4px;
@@ -216,25 +229,24 @@ select {
 }
 
 .app-main {
-  flex: 1;
+  /* flex-basis:auto + min-height:auto라서 내용이 길면 그대로 늘어난다 */
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: auto;
 }
 
 .tab-panel {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: auto;
   padding: 16px 16px calc(16px + var(--safe-bottom));
 }
 
-/* 비서실 지시 탭: 내용이 길면 이 패널 안에서 스크롤 */
+/* 비서실 지시 탭: 내부 스크롤 없이 문서 전체가 스크롤된다 */
 .tab-panel#tab-office {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overflow: visible;
   touch-action: pan-y;
 }
 
@@ -393,16 +405,16 @@ select {
 .tab-panel#tab-room {
   padding: 0;
   position: relative;
-  overflow: hidden;
-  min-height: 0;
+  /* overflow:hidden은 sticky 입력창을 깨뜨리므로 두지 않는다 */
+  overflow: visible;
+  min-height: auto;
 }
 
 .chat-feed {
-  flex: 1 1 auto;
+  /* 내부 스크롤 박스를 없애고 말풍선이 쌓이면 페이지 전체가 길어진다 */
+  flex: 1 0 auto;
   min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overflow: visible;
   touch-action: pan-y;
   padding: 16px 14px 12px;
   display: flex;
@@ -737,9 +749,3 @@ select {
   }
 }
 
-/* 키보드가 올라오는 모바일: 높이가 줄어도 대화 영역이 스크롤되도록 min-height를 풀어 둔다 */
-@media (max-height: 520px) {
-  .chat-feed {
-    min-height: 0;
-  }
-}

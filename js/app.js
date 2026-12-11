@@ -288,6 +288,7 @@
     $("login-view").hidden = true;
     $("app-view").hidden = false;
     $("user-email").textContent = state.session ? state.session.email : "";
+    syncHeaderHeight();
     setMode(state.mode, true);
     setTurns(state.turns, true);
     switchTab(state.tab, true);
@@ -304,13 +305,17 @@
     }
     $("tab-office").hidden = name !== "office";
     $("tab-room").hidden = name !== "room";
+    // 탭을 바꾸면 문서 스크롤을 맨 위로 돌린다(방 탭은 아래 렌더 후 맨 아래로 내려간다)
+    if (!initial) window.scrollTo(0, 0);
     startPolling(name);
     if (name === "office") {
       loadOfficeReplies();
+    } else if (state.preview) {
+      renderFeed(true);
     } else {
       pollFeed(true);
     }
-    if (!initial) window.scrollTo(0, 0);
+    syncHeaderHeight();
   }
 
   function startPolling(tab) {
@@ -484,7 +489,7 @@
 
   function renderFeed(force) {
     var host = $("chat-feed");
-    var stick = isNearBottom(host);
+    var stick = isNearBottom();
     var visible = state.feed.filter(function (item) {
       return !state.clearedIds[item.id];
     });
@@ -520,12 +525,33 @@
     });
 
     updateRoomStatus(pending);
-    if (force || stick) host.scrollTop = host.scrollHeight;
+    if (force || stick) scrollRoomToBottom();
   }
 
-  function isNearBottom(host) {
-    if (!host) return true;
-    return host.scrollHeight - host.scrollTop - host.clientHeight < 140;
+  /* 문서 전체 스크롤 구조에서는 페이지를 맨 아래로 내려야 마지막 말풍선이 보인다.
+     (입력창이 sticky bottom이라 문서 끝 = 마지막 말풍선 바로 아래) */
+  function scrollRoomToBottom() {
+    if (state.tab !== "room") return;
+    var doc = document.documentElement;
+    var top = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    var y = top - window.innerHeight;
+    if (y <= 0) return;
+    window.scrollTo(0, y);
+  }
+
+  function isNearBottom() {
+    if (state.tab !== "room") return true;
+    var doc = document.documentElement;
+    var y = window.pageYOffset || doc.scrollTop || 0;
+    var total = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    return total - y - window.innerHeight < 160;
+  }
+
+  /* sticky 탭이 헤더 바로 밑에 붙도록 헤더 실제 높이를 CSS 변수로 넘긴다 */
+  function syncHeaderHeight() {
+    var header = document.querySelector(".app-header");
+    if (!$("app-view") || $("app-view").hidden || !header) return;
+    document.documentElement.style.setProperty("--header-h", header.offsetHeight + "px");
   }
 
   function mineBubble(item, isMeeting, turn, max) {
@@ -837,6 +863,10 @@
 
     $("tidy-btn").addEventListener("click", tidy);
     $("undo-btn").addEventListener("click", undo);
+
+    window.addEventListener("resize", syncHeaderHeight);
+    window.addEventListener("orientationchange", syncHeaderHeight);
+    window.addEventListener("load", syncHeaderHeight);
 
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
